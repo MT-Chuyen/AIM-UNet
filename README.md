@@ -5,6 +5,7 @@
 [![GitHub release](https://img.shields.io/github/v/release/MT-Chuyen/AIM-UNet)](https://github.com/MT-Chuyen/AIM-UNet/releases/tag/v1.0.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![DOI](https://img.shields.io/badge/DOI-Zenodo-blue)](docs/ZENODO_PWC.md)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-chuyen01%2FAIM--UNet-yellow)](https://huggingface.co/chuyen01/AIM-UNet)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MT-Chuyen/AIM-UNet/blob/main/notebooks/AIMUNet_demo.ipynb)
 
 <p align="center">
