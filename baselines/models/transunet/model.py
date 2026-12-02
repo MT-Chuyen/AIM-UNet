@@ -77,3 +77,8 @@ class TransUNetR50(nn.Module):
         z = F.interpolate(z, size=x.shape[-2:], mode="bilinear", align_corners=False)
         z = self.up1(z)
         return self.head(z)
+
+
+def build_transunet(args=None):
+    image_size = int(getattr(args, "image_size", 256) if args is not None else 256)
+    return TransUNetR50(img_size=image_size, num_classes=1)

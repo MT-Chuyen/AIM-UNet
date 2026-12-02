@@ -12,7 +12,6 @@ from torch import nn
 
 from .dataset import make_loaders
 from .metrics import METRIC_KEYS, bce_dice_loss, metrics_from_totals, per_image_scores, to_prob
-from .models import build_model
 
 
 def predict_tta(model, images, tta: bool = False):
@@ -101,12 +100,10 @@ def run_fold(args, fold: int) -> dict:
         flush=True,
     )
 
-    model = build_model(
-        args.model,
-        image_size=args.image_size,
-        vim_backbone=getattr(args, "vim_backbone", None),
-        msvm_root=getattr(args, "msvm_root", None),
-    ).to(device)
+    build_fn = getattr(args, "build_model", None)
+    if build_fn is None:
+        raise RuntimeError("args.build_model callable is required")
+    model = build_fn(args).to(device)
 
     opt = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(

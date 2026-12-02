@@ -1,64 +1,52 @@
-# SOTA baselines (inside AIM-UNet)
+# SOTA baselines (separate model packages)
 
-Code for the paper comparison models. **No heavy checkpoints in git** — ImageNet / AIMUNet weights stay on [Releases](https://github.com/MT-Chuyen/AIM-UNet/releases).
-
-| Model id | Architecture | Setup |
-|----------|--------------|--------|
-| `unet` | U-Net (ResNet-34) | `pip install -r requirements.txt` |
-| `transunet` | R50 + Transformer | pip |
-| `swinunet` | SwinUNETR-2D (MONAI) | pip |
-| `vimunet` | Vision-Mamba U-Net | + `mamba-ssm`, backbone `.pth` |
-| `msvmunet` | MSVM-UNet-Tiny | + clone MSVM-UNet, `MSVM_UNET_ROOT` |
-
-## Data layout
+Each baseline lives in its **own folder** under `models/` — not merged into one factory file.
 
 ```text
-my_data/
-  images/*.png
-  masks/*.png          # same stems
+baselines/
+  common/                 # shared dataset + trainer only
+  models/
+    unet/                 # model.py + train.py
+    transunet/
+    swinunet/
+    vimunet/
+    msvmunet/
+  run_all.py              # calls each train.py via subprocess
+  predict.py
 ```
 
-Also supports BUSI `benign/` + `malignant/` with `*_mask.png`. See [`examples/DATASET_LAYOUT.md`](examples/DATASET_LAYOUT.md).
+## Data
 
-## Quick start
+```text
+my_data/images/*.png
+my_data/masks/*.png
+```
 
-From repo root:
+## Train one model
 
 ```bash
-# AIMUNet weights (optional for vimunet backbone)
-bash scripts/download_weights.sh
-
-pip install -r baselines/requirements.txt
 cd baselines
+pip install -r requirements.txt
 
-python run_all.py \
-  --data-root /path/to/my_data \
-  --models unet,transunet,swinunet \
-  --output-dir ../runs/sota_mydata \
-  --epochs 80 --n-folds 5 --gpu 0
+python models/unet/train.py --data-root /path/to/my_data --output-dir ../runs/sota --gpu 0
+python models/transunet/train.py --data-root /path/to/my_data --output-dir ../runs/sota
+python models/swinunet/train.py --data-root /path/to/my_data --output-dir ../runs/sota
 ```
 
-Single model:
+## Train several in sequence
 
 ```bash
-python train.py --model unet --data-root /path/to/my_data --output-dir ../runs/sota_mydata
+python run_all.py --data-root /path/to/my_data --models unet,transunet,swinunet --gpu 0
 ```
 
-ViM-UNet (uses Release backbone):
+## ViM / MSVM
 
 ```bash
-python train.py --model vimunet \
-  --data-root /path/to/my_data \
-  --vim-backbone ../weights/aimunet_imagenet_backbone.pth \
-  --output-dir ../runs/sota_mydata
+python models/vimunet/train.py --data-root ... \
+  --vim-backbone ../weights/aimunet_imagenet_backbone.pth
+
+export MSVM_UNET_ROOT=/path/to/MSVM-UNet
+python models/msvmunet/train.py --data-root ... --msvm-root "$MSVM_UNET_ROOT"
 ```
 
-## Outputs
-
-```text
-runs/sota_mydata/
-  leaderboard.json
-  unet/fold*/best.pth  summary.json
-  transunet/...
-  swinunet/...
-```
+Heavy weights: [AIM-UNet Releases](https://github.com/MT-Chuyen/AIM-UNet/releases) (not stored in git).

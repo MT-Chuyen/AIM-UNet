@@ -1,11 +1,43 @@
 # AIM-UNet
 
-**Adaptive Inception Module + Selective Kernel Consistency for breast ultrasound lesion segmentation**
+**Adaptive Inception + Selective Kernel Consistency for breast ultrasound lesion segmentation**
 
-Official inference & training code for **AIM-UNet** on the [BUSI](https://scholar.cu.edu.eg/?q=afahmy/pages/dataset) dataset, with pretrained 5-fold checkpoints so you can reproduce the reported BUSI numbers or run zero-shot inference immediately.
+[![GitHub release](https://img.shields.io/github/v/release/MT-Chuyen/AIM-UNet)](https://github.com/MT-Chuyen/AIM-UNet/releases/tag/v1.0.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![DOI](https://img.shields.io/badge/DOI-Zenodo-blue)](docs/ZENODO_PWC.md)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MT-Chuyen/AIM-UNet/blob/main/notebooks/AIMUNet_demo.ipynb)
 
-> **AIMUNet** (main model) + **`baselines/`** (U-Net / TransUNet / Swin / ViM / MSVM trainers for custom `images/`+`masks/` data).  
-> Large `.pth` files are hosted on [GitHub Releases](https://github.com/MT-Chuyen/AIM-UNet/releases), not in git.
+<p align="center">
+  <img src="assets/teaser.png" alt="AIM-UNet qualitative results" width="95%"/>
+</p>
+
+<p align="center">
+  <b>BUSI 5-fold:</b> Dice <b>0.8314 ± 0.0125</b> · IoU <b>0.7495 ± 0.0106</b><br/>
+  <a href="https://github.com/MT-Chuyen/AIM-UNet/releases/tag/v1.0.0">Weights</a> ·
+  <a href="notebooks/AIMUNet_demo.ipynb">Colab demo</a> ·
+  <a href="baselines/">SOTA baselines</a> ·
+  <a href="#cite">Cite</a>
+</p>
+
+Official code for **AIMUNet** on [BUSI](https://scholar.cu.edu.eg/?q=afahmy/pages/dataset), with pretrained 5-fold SKC checkpoints.  
+Large `.pth` files live on [Releases](https://github.com/MT-Chuyen/AIM-UNet/releases) (not in git). Comparison trainers are under [`baselines/`](baselines/) (one folder per model).
+
+---
+
+## Cite
+
+If you use the code or weights, please cite:
+
+```bibtex
+@article{aimunet2025,
+  title   = {AIM-UNet: Adaptive Inception U-Net with Selective Kernel Consistency},
+  author  = {MT-Chuyen and collaborators},
+  year    = {2025},
+  note    = {Code: https://github.com/MT-Chuyen/AIM-UNet}
+}
+```
+
+Software DOI (Zenodo): see [`docs/ZENODO_PWC.md`](docs/ZENODO_PWC.md) after linking the `v1.0.0` release.
 
 ---
 
@@ -56,14 +88,15 @@ Per-fold numbers: [`assets/busi_skc_metrics.json`](assets/busi_skc_metrics.json)
 
 ```text
 AIM-UNet/
-├── aimunet/                 # AIMUNet package
-├── train.py / predict.py    # AIMUNet train / infer
-├── baselines/               # SOTA comparison models (code only)
-│   ├── train.py / run_all.py / predict.py
-│   └── sota/                # dataset + trainer + model zoo
-├── configs/busi_skc.yaml
-├── weights/                 # download heavy .pth here (from Releases)
-├── examples/
+├── aimunet/                      # AIMUNet package
+├── train.py / predict.py
+├── notebooks/AIMUNet_demo.ipynb  # Colab: fold0 + upload→mask
+├── baselines/
+│   ├── common/                   # shared data/trainer only
+│   └── models/{unet,transunet,swinunet,vimunet,msvmunet}/
+├── assets/teaser.png
+├── model_card.md                 # Hugging Face card
+├── weights/                      # download .pth from Releases
 └── scripts/download_weights.sh
 ```
 
@@ -172,40 +205,21 @@ Please cite the original BUSI / BrEaST / BUS-UCLM dataset papers when publishing
 
 ## 10. SOTA baselines (other datasets)
 
-Train the paper comparison models on **your** `images/` + `masks/` folders:
+Each baseline is a **separate package** under `baselines/models/<name>/` (own `model.py` + `train.py`):
 
 ```bash
 pip install -r baselines/requirements.txt
 cd baselines
-python run_all.py \
-  --data-root /path/to/my_data \
-  --models unet,transunet,swinunet \
-  --output-dir ../runs/sota_mydata --gpu 0
+python models/unet/train.py --data-root /path/to/my_data --output-dir ../runs/sota --gpu 0
+# or sequentially:
+python run_all.py --data-root /path/to/my_data --models unet,transunet,swinunet --gpu 0
 ```
 
-Details: [`baselines/README.md`](baselines/README.md).  
-ViM ImageNet init can reuse `../weights/aimunet_imagenet_backbone.pth` from the Release download.
+Details: [`baselines/README.md`](baselines/README.md).
 
 ---
 
-## 11. Citation
-
-If this code or the pretrained weights help your research, please cite:
-
-```bibtex
-@article{aimunet2025,
-  title   = {AIM-UNet: Adaptive Inception Vision Mamba U-Net with Selective Kernel Consistency},
-  author  = {MT-Chuyen and collaborators},
-  year    = {2025},
-  note    = {Code: https://github.com/MT-Chuyen/AIM-UNet}
-}
-```
-
-Update the bib entry with the camera-ready venue once available. See also [`CITATION.cff`](CITATION.cff).
-
----
-
-## 12. Acknowledgements
+## 11. Acknowledgements
 
 - Built on selective-scan state-space encoder blocks with Adaptive Inception (AIM) and SK Consistency (SKC).
 - SK gating follows the Selective Kernel literature; SKC is the consistency regularizer used in our training recipe.

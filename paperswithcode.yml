@@ -1,0 +1,14 @@
+# Papers with Code metadata (fill arXiv id after submission)
+title: "AIM-UNet: Adaptive Inception U-Net with Selective Kernel Consistency"
+code: https://github.com/MT-Chuyen/AIM-UNet
+# arxiv: XXXX.XXXXX
+datasets:
+  - name: BUSI
+    results:
+      - task: Medical Image Segmentation
+        dataset: BUSI
+        metrics:
+          - name: Dice
+            value: 0.8314
+          - name: IoU
+            value: 0.7495

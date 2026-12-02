@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Run a trained SOTA baseline on a single image."""
+"""Inference for a chosen baseline model (imports that model's package only)."""
 
 from __future__ import annotations
 
 import argparse
+import importlib
 from pathlib import Path
 
 import albumentations as A
@@ -12,14 +13,28 @@ import numpy as np
 import torch
 from albumentations.pytorch import ToTensorV2
 
-from sota.dataset import IMAGENET_MEAN, IMAGENET_STD
-from sota.metrics import to_prob
-from sota.models import build_model
+from common.dataset import IMAGENET_MEAN, IMAGENET_STD
+from common.metrics import to_prob
+
+BUILDERS = {
+    "unet": "models.unet.model:build_unet",
+    "transunet": "models.transunet.model:build_transunet",
+    "swinunet": "models.swinunet.model:build_swinunet",
+    "vimunet": "models.vimunet.model:build_vimunet",
+    "msvmunet": "models.msvmunet.model:build_msvmunet",
+}
+
+
+def load_builder(name: str):
+    path = BUILDERS[name]
+    mod_name, fn_name = path.split(":")
+    mod = importlib.import_module(mod_name)
+    return getattr(mod, fn_name)
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--model", required=True)
+    p.add_argument("--model", required=True, choices=list(BUILDERS))
     p.add_argument("--checkpoint", type=Path, required=True)
     p.add_argument("--image", type=Path, required=True)
     p.add_argument("--out", type=Path, default=Path("outputs/pred_mask.png"))
@@ -31,12 +46,8 @@ def main():
     args = p.parse_args()
 
     device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
-    model = build_model(
-        args.model,
-        image_size=args.image_size,
-        vim_backbone=args.vim_backbone,
-        msvm_root=args.msvm_root,
-    )
+    build = load_builder(args.model)
+    model = build(args)
     payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
     state = payload["model"] if isinstance(payload, dict) and "model" in payload else payload
     model.load_state_dict(state, strict=False)
