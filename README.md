@@ -39,7 +39,7 @@ with \(\lambda_{\alpha}=0.10\). Full hyper-parameters: [`configs/busi_skc.yaml`]
 
 ## 2. Reported BUSI result (5-fold)
 
-Protocol: ImageNet VMamba-Small init, 100 epochs, TTA, threshold tuning, `checkpoint_metric = 0.5·(Dice+IoU)`.
+Protocol: ImageNet backbone init, 100 epochs, TTA, threshold tuning, `checkpoint_metric = 0.5·(Dice+IoU)`.
 
 | Metric | Mean ± Std |
 |--------|------------|
@@ -59,7 +59,7 @@ AIM-UNet/
 ├── aimunet/                 # model package
 │   ├── __init__.py
 │   ├── aim_unet.py          # AIM + SK architecture
-│   ├── model.py             # VMamba / VM-UNet backbone blocks
+│   ├── model.py             # AIMUNet encoder/decoder blocks
 │   └── dataloader.py        # BUSI loaders + stratified 5-fold splits
 ├── train.py                 # training entry (SKC recipe)
 ├── predict.py               # single-image inference
@@ -90,8 +90,8 @@ pip install -r requirements.txt
 
 ```bash
 bash scripts/download_weights.sh
-# → weights/vmamba_small_e238_ema.pth
-# → weights/aim_unet_busi_skc_fold{0..4}.pth
+# → weights/aimunet_imagenet_backbone.pth
+# → weights/aimunet_busi_skc_fold{0..4}.pth
 ```
 
 If the release assets are not online yet, place the `.pth` files manually under `weights/` (see [`weights/README.md`](weights/README.md)).
@@ -102,7 +102,7 @@ If the release assets are not online yet, place the `.pth` files manually under 
 
 ```bash
 python predict.py \
-  --checkpoint weights/aim_unet_busi_skc_fold0.pth \
+  --checkpoint weights/aimunet_busi_skc_fold0.pth \
   --image examples/busi_sample.png \
   --out outputs/pred_mask.png
 ```
@@ -118,13 +118,13 @@ For a new dataset, prefer reporting the **mean over the five fold checkpoints** 
 ## 7. Train on BUSI (reproduce paper)
 
 1. Download [Dataset_BUSI_with_GT](https://scholar.cu.edu.eg/?q=afahmy/pages/dataset) and point `--data-root` to the folder that contains `benign/` and `malignant/`.
-2. Ensure the VMamba backbone is in `weights/vmamba_small_e238_ema.pth`.
+2. Ensure the ImageNet backbone init is in `weights/aimunet_imagenet_backbone.pth`.
 3. Run one fold (repeat `--fold 0..4`):
 
 ```bash
 python train.py --no-data-parallel \
   --data-root /path/to/Dataset_BUSI_with_GT \
-  --checkpoint weights/vmamba_small_e238_ema.pth \
+  --checkpoint weights/aimunet_imagenet_backbone.pth \
   --output-dir runs/busi_skc/fold0 \
   --learning-rate 3e-5 --epochs 100 --batch-size 2 --seed 42 \
   --n-folds 5 --fold 0 \
@@ -145,11 +145,11 @@ Artifacts per fold: `best.pth`, `metrics.json`, `test_metrics.csv`.
 
 ```python
 import torch
-from aimunet import AimUNetBUSI
+from aimunet import AIMUNet
 from train import load_checkpoint
 
-model = AimUNetBUSI(aim_stages=(0, 1, 2), inception_type="adaptive")
-load_checkpoint(model, "weights/aim_unet_busi_skc_fold0.pth")
+model = AIMUNet(aim_stages=(0, 1, 2), inception_type="adaptive")
+load_checkpoint(model, "weights/aimunet_busi_skc_fold0.pth")
 model.eval()
 
 # x: [B,1or3,H,W] float tensor, ImageNet-normalized
@@ -191,7 +191,7 @@ Update the bib entry with the camera-ready venue once available. See also [`CITA
 
 ## 11. Acknowledgements
 
-- Backbone design follows **VM-UNet / VMamba**.
+- Built on selective-scan state-space encoder blocks with Adaptive Inception (AIM) and SK Consistency (SKC).
 - SK gating follows the Selective Kernel literature; SKC is the consistency regularizer used in our training recipe.
 - Thanks to the maintainers of BUSI and related ultrasound segmentation benchmarks.
 

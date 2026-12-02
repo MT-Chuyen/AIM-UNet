@@ -1,18 +1,16 @@
 """
-AIM-UNet: Adaptive Inception Vision Mamba U-Net with Selective Kernel gating.
+AIM-UNet: Adaptive Inception U-Net with Selective Kernel gating.
 
-Same encoder-decoder as VM-UNet in model.py. The only change is an AIM block
-inserted after the VSS blocks and before PatchMerging at each downsample:
+Encoder–decoder with an AIM block after each encoder stage (before downsampling):
 
-    skip = x                      # identical to VM-UNet
-    x    = VSS_blocks(x)          # pretrained VSS path
-    x    = x + AIM(x)             # multi-scale, zero-init residual
-    x    = PatchMerging(x)        # pretrained downsample
+    skip = x
+    x    = encoder_blocks(x)
+    x    = x + AIM(x)          # multi-scale, zero-init residual
+    x    = downsample(x)
 
 Skip fusion stays plain addition by default.
 Optional SAB/CAB on skip connections when use_skip_attention=True.
 """
-
 from __future__ import annotations
 
 import math
@@ -24,12 +22,12 @@ import torch.utils.checkpoint as checkpoint
 from timm.models.layers import trunc_normal_
 
 from .model import (
+    AIMDecoderLayer,
+    AIMEncoderLayer,
     Final_PatchExpand2D,
     PatchEmbed2D,
     PatchExpand2D,
     PatchMerging2D,
-    VSSLayer,
-    VSSLayer_up,
 )
 
 
@@ -168,7 +166,7 @@ class AdaptiveInceptionModule(nn.Module):
     """
     Inception 2 / AIM (paper Table 3–4): Adaptive Inception with SK gating.
 
-    Input/output stay in VM-UNet token layout (B, H, W, C). The 1x1 projection
+    Input/output stay in token layout (B, H, W, C). The 1x1 projection
     BatchNorm is zero-initialized so AIM is an identity at step 0 and the
     pretrained VSS + PatchMerging path is unchanged until the gate learns.
     """
@@ -206,8 +204,8 @@ class AdaptiveInceptionModule(nn.Module):
         return out, branch_feats, aux_maps, alpha
 
 
-class AimVSSM(nn.Module):
-    """VM-UNet VSSM with AIM attached at downsample stages."""
+class AIMUNetCore(nn.Module):
+    """AIM-UNet encoder–decoder core with AIM at downsample stages."""
 
     def __init__(
         self,
@@ -258,7 +256,7 @@ class AimVSSM(nn.Module):
         dpr = [x.item() for x in torch.linspace(0, drop_path_rate, sum(depths))]
         dpr_decoder = [x.item() for x in torch.linspace(0, drop_path_rate, sum(depths_decoder))][::-1]
 
-        # AIM only on stages that actually downsample (0, 1, 2 in VMamba-S).
+        # AIM only on stages that actually downsample (0, 1, 2).
         self.aim_modules = nn.ModuleDict()
         for i_layer in range(self.num_layers - 1):
             if i_layer in self.aim_stages:
@@ -277,7 +275,7 @@ class AimVSSM(nn.Module):
 
         self.layers = nn.ModuleList()
         for i_layer in range(self.num_layers):
-            layer = VSSLayer(
+            layer = AIMEncoderLayer(
                 dim=self.dims[i_layer],
                 depth=depths[i_layer],
                 d_state=math.ceil(self.dims[0] / 6) if d_state is None else d_state,
@@ -292,7 +290,7 @@ class AimVSSM(nn.Module):
 
         self.layers_up = nn.ModuleList()
         for i_layer in range(self.num_layers):
-            layer = VSSLayer_up(
+            layer = AIMDecoderLayer(
                 dim=dims_decoder[i_layer],
                 depth=depths_decoder[i_layer],
                 d_state=math.ceil(self.dims[0] / 6) if d_state is None else d_state,
@@ -332,8 +330,8 @@ class AimVSSM(nn.Module):
             nn.init.zeros_(module.proj[1].weight)
             nn.init.zeros_(module.proj[1].bias)
 
-    def _run_encoder_stage(self, layer: VSSLayer, x: torch.Tensor):
-        """Same VSS blocks as VM-UNet; downsample is applied by the caller after AIM."""
+    def _run_encoder_stage(self, layer: AIMEncoderLayer, x: torch.Tensor):
+        """Run encoder blocks; downsample is applied by the caller after AIM."""
         for blk in layer.blocks:
             if layer.use_checkpoint:
                 x = checkpoint.checkpoint(blk, x)
@@ -393,8 +391,8 @@ class AimVSSM(nn.Module):
         return logits
 
 
-class AimUNetBUSI(nn.Module):
-    """BUSI wrapper around AimVSSM, same depths as VMUNetBUSI (VMamba-Small)."""
+class AIMUNet(nn.Module):
+    """AIM-UNet for binary lesion segmentation (default Small depths)."""
 
     def __init__(
         self,
@@ -413,7 +411,7 @@ class AimUNetBUSI(nn.Module):
         super().__init__()
         self.load_ckpt_path = load_ckpt_path
         self.num_classes = num_classes
-        self.aim_unet = AimVSSM(
+        self.aim_unet = AIMUNetCore(
             in_chans=input_channels,
             num_classes=num_classes,
             depths=depths,
@@ -440,7 +438,7 @@ class AimUNetBUSI(nn.Module):
         return logits
 
     def load_from(self):
-        """Load VMamba / VM-UNet encoder weights and mirror them into the decoder."""
+        """Load ImageNet encoder init weights and mirror them into the decoder."""
         if self.load_ckpt_path is None:
             return
 
@@ -461,7 +459,7 @@ class AimUNetBUSI(nn.Module):
         cleaned = {}
         for key, value in pretrained.items():
             new_key = key
-            for prefix in ("module.", "vmunet.", "aim_unet."):
+            for prefix in ("module.", "aim_unet.", "aimunet.", "vmunet."):  # vmunet: legacy ckpt keys
                 if new_key.startswith(prefix):
                     new_key = new_key[len(prefix) :]
             cleaned[new_key] = value
@@ -474,7 +472,7 @@ class AimUNetBUSI(nn.Module):
         model_dict.update(matched)
         self.aim_unet.load_state_dict(model_dict)
         print(
-            f"AIM-UNet encoder load: matched {len(matched)}/{len(cleaned)} "
+            f"AIMUNet encoder load: matched {len(matched)}/{len(cleaned)} "
             f"keys from {self.load_ckpt_path}"
         )
 
@@ -496,7 +494,8 @@ class AimUNetBUSI(nn.Module):
         }
         model_dict.update(matched_dec)
         self.aim_unet.load_state_dict(model_dict)
-        print(f"AIM-UNet decoder mirror load: matched {len(matched_dec)} keys")
+        print(f"AIMUNet decoder mirror load: matched {len(matched_dec)} keys")
 
 
-AimUNet = AimUNetBUSI
+# Public aliases
+AimUNet = AIMUNet

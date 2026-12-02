@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Inference for AIM-UNet (breast ultrasound lesion segmentation).
+"""Inference for AIMUNet (breast ultrasound lesion segmentation).
 
 Example:
-  python predict.py --checkpoint weights/aim_unet_busi_skc_fold0.pth \\
+  python predict.py --checkpoint weights/aimunet_busi_skc_fold0.pth \\
       --image examples/busi_sample.png --out outputs/pred_mask.png
 """
 
@@ -17,13 +17,13 @@ import numpy as np
 import torch
 from albumentations.pytorch import ToTensorV2
 
-from aimunet.aim_unet import AimUNetBUSI
+from aimunet.aim_unet import AIMUNet
 from aimunet.dataloader import IMAGENET_MEAN, IMAGENET_STD
 from train import load_checkpoint
 
 
-def build_model(checkpoint: Path, device: torch.device) -> AimUNetBUSI:
-    model = AimUNetBUSI(
+def build_model(checkpoint: Path, device: torch.device) -> AIMUNet:
+    model = AIMUNet(
         aim_stages=(0, 1, 2),
         inception_type="adaptive",
         use_response_loop=False,
@@ -50,7 +50,7 @@ def preprocess(image_bgr: np.ndarray, image_size: int) -> torch.Tensor:
 
 @torch.no_grad()
 def predict_mask(
-    model: AimUNetBUSI,
+    model: AIMUNet,
     image_bgr: np.ndarray,
     device: torch.device,
     image_size: int = 256,

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or the pretrained weights, please cite the associated paper."
-title: "AIM-UNet: Adaptive Inception Vision Mamba U-Net with Selective Kernel Consistency"
+title: "AIM-UNet: Adaptive Inception U-Net with Selective Kernel Consistency"
 authors:
   - family-names: "MT-Chuyen"
     given-names: ""

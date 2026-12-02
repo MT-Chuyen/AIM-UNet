@@ -1,5 +1,5 @@
-"""AIM-UNet: Adaptive Inception Vision Mamba U-Net."""
+"""AIM-UNet package."""
 
-from .aim_unet import AimUNet, AimUNetBUSI
+from .aim_unet import AIMUNet, AimUNet
 
-__all__ = ["AimUNet", "AimUNetBUSI"]
+__all__ = ["AIMUNet", "AimUNet"]

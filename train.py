@@ -1,8 +1,8 @@
 """
-Train AIM-UNet with Diversity-Enhanced Segmentation Loss (DESL).
+Train AIMUNet with Diversity-Enhanced Segmentation Loss (DESL).
 
-Pipeline (same idea as pretrain.py, but on AIM-UNet rather than ViM-UNet):
-  1) Load ImageNet VMamba weights
+Pipeline:
+  1) Load ImageNet backbone init weights
   2) --pretrain on BUSBRA + BUS-UCLM
   3) Fine-tune on BUSI from that ultrasound checkpoint
 
@@ -35,7 +35,7 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 
 from aimunet.dataloader import make_loaders, make_pretrain_loaders
 
-from aimunet.aim_unet import AimUNetBUSI
+from aimunet.aim_unet import AIMUNet
 
 METRIC_KEYS = ("loss", "dice", "dice_micro", "iou", "precision", "recall", "f1")
 SCORE_KEYS = ("dice", "iou", "precision", "recall", "f1")
@@ -44,7 +44,7 @@ SPATIAL_DIMS = (1, 2, 3)
 DEFAULT_BUSBRA = ""
 DEFAULT_UCLM = ""
 DEFAULT_UCLM_LABELS = ""
-DEFAULT_BACKBONE = "weights/vmamba_small_e238_ema.pth"
+DEFAULT_BACKBONE = "weights/aimunet_imagenet_backbone.pth"
 
 
 def dice_loss_per_image(prediction: torch.Tensor, target: torch.Tensor, smooth: float = 1e-6) -> torch.Tensor:
@@ -1175,17 +1175,17 @@ def load_checkpoint(model, checkpoint_path):
     if isinstance(state, dict) and any(k.startswith("module.") for k in state):
         state = {k.replace("module.", "", 1): v for k, v in state.items()}
 
-    # Full AIM-UNet checkpoint
+    # Full AIMUNet checkpoint
     if isinstance(state, dict) and any(k.startswith("aim_unet.") for k in state):
         missing, unexpected = model.load_state_dict(state, strict=False)
-        print(f"Loaded AIM-UNet weights from {checkpoint_path}")
+        print(f"Loaded AIMUNet weights from {checkpoint_path}")
         if missing:
             print("Missing keys:", missing[:20], ("..." if len(missing) > 20 else ""))
         if unexpected:
             print("Unexpected keys:", unexpected[:20], ("..." if len(unexpected) > 20 else ""))
         return
 
-    # Backbone / ViM pretrained → partial load via load_from
+    # Backbone ImageNet init → partial load via load_from
     model.load_ckpt_path = checkpoint_path
     model.load_from()
 
@@ -1268,7 +1268,7 @@ def main(args):
                 print(f"{name}{fold_msg}: {len(loader.dataset)} images {counts}{extra}")
 
     aim_stages = tuple(int(x) for x in args.aim_stages.split(",") if x.strip() != "")
-    model = AimUNetBUSI(
+    model = AIMUNet(
         load_ckpt_path=args.checkpoint,
         drop_path_rate=args.drop_path_rate,
         aim_stages=aim_stages,
@@ -1277,7 +1277,7 @@ def main(args):
     ).to(device)
     if is_main_process():
         print(
-            f"AIM-UNet: stages={aim_stages} "
+            f"AIMUNet: stages={aim_stages} "
             f"inception={args.inception_type} "
             f"response_loop={args.response_loop} "
             f"lambda_div={args.lambda_div} "
@@ -1622,7 +1622,7 @@ def main(args):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Train AIM-UNet (AIM + SKC) on BUSI")
+    parser = argparse.ArgumentParser(description="Train AIMUNet (AIM + SKC) on BUSI")
     parser.add_argument(
         "--data-root",
         required=True,
@@ -1631,7 +1631,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--checkpoint",
         default=DEFAULT_BACKBONE,
-        help="ImageNet VMamba-Small backbone or AIM-UNet checkpoint",
+        help="ImageNet backbone init or AIMUNet checkpoint",
     )
     parser.add_argument("--output-dir", default="runs/aim_busi")
     parser.add_argument("--device", default=None, type=str)
@@ -1646,7 +1646,7 @@ if __name__ == "__main__":
     parser.add_argument("--grad-clip", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--no-data-parallel", action="store_true")
-    parser.add_argument("--pretrain", action="store_true", help="Pretrain AIM-UNet on BUSBRA + BUS-UCLM")
+    parser.add_argument("--pretrain", action="store_true", help="Pretrain AIMUNet on BUSBRA + BUS-UCLM")
     parser.add_argument("--busbra-root", default=DEFAULT_BUSBRA)
     parser.add_argument("--uclm-root", default=DEFAULT_UCLM)
     parser.add_argument("--uclm-labels-root", default=DEFAULT_UCLM_LABELS)

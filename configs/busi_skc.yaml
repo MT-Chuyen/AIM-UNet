@@ -17,7 +17,7 @@ model:
   aim_stages: [0, 1, 2]
   inception_type: adaptive
   drop_path_rate: 0.2
-  backbone_checkpoint: weights/vmamba_small_e238_ema.pth
+  backbone_checkpoint: weights/aimunet_imagenet_backbone.pth
 
 optim:
   epochs: 100
@@ -45,7 +45,7 @@ eval:
 train_cmd: >
   python train.py --no-data-parallel
   --data-root /path/to/Dataset_BUSI_with_GT
-  --checkpoint weights/vmamba_small_e238_ema.pth
+  --checkpoint weights/aimunet_imagenet_backbone.pth
   --learning-rate 3e-5 --epochs 100 --batch-size 2 --seed 42
   --n-folds 5 --fold 0 --aim-stages 0,1,2 --inception-type adaptive
   --checkpoint-metric dice_iou --lambda-seg 0.5

@@ -1,5 +1,5 @@
 {
-  "protocol": "5-fold BUSI, ImageNet VMamba-Small init, TTA, tuned threshold, checkpoint_metric=dice_iou",
+  "protocol": "5-fold BUSI, ImageNet backbone init, TTA, tuned threshold, checkpoint_metric=dice_iou",
   "recipe": "BCE+Dice + SKC (lambda_alpha_consist=0.10, consensus), G2 auxiliaries as in paper training config",
   "mean_std": {
     "dice": {
