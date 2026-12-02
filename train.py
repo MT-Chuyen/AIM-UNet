@@ -1,19 +1,13 @@
 """
-Train AIMUNet with Diversity-Enhanced Segmentation Loss (DESL).
+Train AIMUNet on BUSI (AIM + Selective Kernel Consistency).
 
-Pipeline:
+Recommended recipe (see configs/busi_skc.yaml):
   1) Load ImageNet backbone init weights
-  2) --pretrain on BUSBRA + BUS-UCLM
-  3) Fine-tune on BUSI from that ultrasound checkpoint
+  2) Fine-tune on BUSI with BCE + Dice + SKC (lambda_alpha_consist=0.10)
 
-DESL-v4 = λ * BCE_w + (1-λ) * Dice + λ_aux * AuxDice [+ optional hinge-div]
-
-BCE is reweighted by stop-grad inter-branch disagreement so hard/uncertain
-pixels get more gradient. Easy images (branches agree) fall back to BCE+Dice.
-
-L_cos is the mean pairwise cosine similarity (positive). Minimizing it
-increases angular dispersion. The printed minus in paper Eq. (10) is a
-typesetting error: minimize -cos would collapse branches, not diversify them.
+Optional auxiliaries (IoU / Lovász / winner-aux / fuse) match the released
+BUSI SKC checkpoints. Diversity extras remain available via CLI flags but are
+not required for the published AIMUNet configuration.
 """
 
 from __future__ import annotations
