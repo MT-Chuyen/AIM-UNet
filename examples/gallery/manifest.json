@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "class": "benign",
+    "size": "small",
+    "area_ratio": 0.0099,
+    "file": "01_benign_small.png",
+    "mask": "01_benign_small_mask.png"
+  },
+  {
+    "id": 2,
+    "class": "benign",
+    "size": "small",
+    "area_ratio": 0.0101,
+    "file": "02_benign_small.png",
+    "mask": "02_benign_small_mask.png"
+  },
+  {
+    "id": 3,
+    "class": "benign",
+    "size": "medium",
+    "area_ratio": 0.05,
+    "file": "03_benign_medium.png",
+    "mask": "03_benign_medium_mask.png"
+  },
+  {
+    "id": 4,
+    "class": "benign",
+    "size": "medium",
+    "area_ratio": 0.0501,
+    "file": "04_benign_medium.png",
+    "mask": "04_benign_medium_mask.png"
+  },
+  {
+    "id": 5,
+    "class": "benign",
+    "size": "large",
+    "area_ratio": 0.513,
+    "file": "05_benign_large.png",
+    "mask": "05_benign_large_mask.png"
+  },
+  {
+    "id": 6,
+    "class": "malignant",
+    "size": "small",
+    "area_ratio": 0.0111,
+    "file": "06_malignant_small.png",
+    "mask": "06_malignant_small_mask.png"
+  },
+  {
+    "id": 7,
+    "class": "malignant",
+    "size": "small",
+    "area_ratio": 0.0131,
+    "file": "07_malignant_small.png",
+    "mask": "07_malignant_small_mask.png"
+  },
+  {
+    "id": 8,
+    "class": "malignant",
+    "size": "medium",
+    "area_ratio": 0.0498,
+    "file": "08_malignant_medium.png",
+    "mask": "08_malignant_medium_mask.png"
+  },
+  {
+    "id": 9,
+    "class": "malignant",
+    "size": "medium",
+    "area_ratio": 0.0503,
+    "file": "09_malignant_medium.png",
+    "mask": "09_malignant_medium_mask.png"
+  },
+  {
+    "id": 10,
+    "class": "malignant",
+    "size": "large",
+    "area_ratio": 0.5629,
+    "file": "10_malignant_large.png",
+    "mask": "10_malignant_large_mask.png"
+  }
+]
