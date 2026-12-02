@@ -11,3 +11,5 @@ outputs/
 !weights/README.md
 weights/*.pth
 .ipynb_checkpoints/
+
+.weight_stage/
