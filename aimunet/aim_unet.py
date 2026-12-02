@@ -23,7 +23,7 @@ import torch.nn as nn
 import torch.utils.checkpoint as checkpoint
 from timm.models.layers import trunc_normal_
 
-from model import (
+from .model import (
     Final_PatchExpand2D,
     PatchEmbed2D,
     PatchExpand2D,
