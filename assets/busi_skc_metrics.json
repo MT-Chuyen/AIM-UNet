@@ -1,0 +1,64 @@
+{
+  "protocol": "5-fold BUSI, ImageNet VMamba-Small init, TTA, tuned threshold, checkpoint_metric=dice_iou",
+  "recipe": "BCE+Dice + SKC (lambda_alpha_consist=0.10, consensus), G2 auxiliaries as in paper training config",
+  "mean_std": {
+    "dice": {
+      "mean": 0.8314004734064329,
+      "std": 0.012527284837567031
+    },
+    "iou": {
+      "mean": 0.74953209728589,
+      "std": 0.010648306459888245
+    },
+    "precision": {
+      "mean": 0.8378010709213229,
+      "std": 0.01816387062576941
+    },
+    "recall": {
+      "mean": 0.8575921974796302,
+      "std": 0.02205623399655425
+    }
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "dice": 0.840080789419321,
+      "iou": 0.758545156625601,
+      "precision": 0.8302828275240385,
+      "recall": 0.8824682969313401,
+      "best_epoch": 31
+    },
+    {
+      "fold": 1,
+      "dice": 0.8289161095252404,
+      "iou": 0.7430277897761418,
+      "precision": 0.822747802734375,
+      "recall": 0.876188718355619,
+      "best_epoch": 26
+    },
+    {
+      "fold": 2,
+      "dice": 0.8108311734458272,
+      "iou": 0.7354797836421996,
+      "precision": 0.8214915075967478,
+      "recall": 0.8280582871547965,
+      "best_epoch": 45
+    },
+    {
+      "fold": 3,
+      "dice": 0.8417350709900375,
+      "iou": 0.7610445244367733,
+      "precision": 0.8599535328473231,
+      "recall": 0.8481873504875242,
+      "best_epoch": 36
+    },
+    {
+      "fold": 4,
+      "dice": 0.8354392236517382,
+      "iou": 0.7495632319487342,
+      "precision": 0.8545296839041303,
+      "recall": 0.8530583344688711,
+      "best_epoch": 26
+    }
+  ]
+}

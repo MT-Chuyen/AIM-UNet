@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this code or the pretrained weights, please cite the associated paper."
+title: "AIM-UNet: Adaptive Inception Vision Mamba U-Net with Selective Kernel Consistency"
+authors:
+  - family-names: "MT-Chuyen"
+    given-names: ""
+license: MIT
+repository-code: "https://github.com/MT-Chuyen/AIM-UNet"
+keywords:
+  - medical image segmentation
+  - breast ultrasound
+  - vision mamba
+  - selective kernel
+  - AIM-UNet

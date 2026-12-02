@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.DS_Store
+runs/
+outputs/
+*.pth
+!weights/README.md
+weights/*.pth
+.ipynb_checkpoints/

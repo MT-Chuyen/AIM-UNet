@@ -1,0 +1,57 @@
+# Recommended AIM-UNet training recipe on BUSI (paper configuration).
+# Equivalent CLI flags are listed under `train_cmd`.
+
+name: busi_skc
+description: >
+  AIM-UNet with Adaptive Selective Kernel (stages 0–2) trained with
+  BCE + Dice + SK consistency (SKC, lambda_alpha=0.10).
+
+data:
+  image_size: 256
+  batch_size: 2
+  n_folds: 5
+  seed: 42
+  strong_aug: true
+
+model:
+  aim_stages: [0, 1, 2]
+  inception_type: adaptive
+  drop_path_rate: 0.2
+  backbone_checkpoint: weights/vmamba_small_e238_ema.pth
+
+optim:
+  epochs: 100
+  learning_rate: 3.0e-5
+  aim_lr_mult: 5.0
+  weight_decay: 0.01
+  desl_warmup_epochs: 30
+
+loss:
+  lambda_seg: 0.5          # Dice weight inside BCE+Dice
+  lambda_alpha_consist: 0.10  # SKC (cross-stage SK alpha consensus KL)
+  alpha_consist_mode: consensus
+  # Auxiliary terms used in the released checkpoints:
+  lambda_iou: 0.15
+  lambda_lovasz: 0.15
+  lambda_aux: 0.15
+  aux_winner: true
+  lambda_fuse: 0.1
+
+eval:
+  tta: true
+  tune_threshold: true
+  checkpoint_metric: dice_iou
+
+train_cmd: >
+  python train.py --no-data-parallel
+  --data-root /path/to/Dataset_BUSI_with_GT
+  --checkpoint weights/vmamba_small_e238_ema.pth
+  --learning-rate 3e-5 --epochs 100 --batch-size 2 --seed 42
+  --n-folds 5 --fold 0 --aim-stages 0,1,2 --inception-type adaptive
+  --checkpoint-metric dice_iou --lambda-seg 0.5
+  --aim-lr-mult 5 --desl-warmup-epochs 30
+  --lambda-aux 0.15 --aux-winner
+  --lambda-lovasz 0.15 --lambda-iou 0.15 --lambda-fuse 0.1
+  --lambda-div 0.0 --strong-aug --tta --tune-threshold
+  --lambda-alpha-consist 0.10
+  --output-dir runs/busi_skc/fold0
