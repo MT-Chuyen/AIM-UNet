@@ -4,8 +4,8 @@
 
 Official inference & training code for **AIM-UNet** on the [BUSI](https://scholar.cu.edu.eg/?q=afahmy/pages/dataset) dataset, with pretrained 5-fold checkpoints so you can reproduce the reported BUSI numbers or run zero-shot inference immediately.
 
-> This repository ships **only the proposed model** (architecture + recommended training recipe + weights).  
-> Ablation grids and third-party baseline re-implementations are omitted on purpose.
+> **AIMUNet** (main model) + **`baselines/`** (U-Net / TransUNet / Swin / ViM / MSVM trainers for custom `images/`+`masks/` data).  
+> Large `.pth` files are hosted on [GitHub Releases](https://github.com/MT-Chuyen/AIM-UNet/releases), not in git.
 
 ---
 
@@ -56,16 +56,14 @@ Per-fold numbers: [`assets/busi_skc_metrics.json`](assets/busi_skc_metrics.json)
 
 ```text
 AIM-UNet/
-├── aimunet/                 # model package
-│   ├── __init__.py
-│   ├── aim_unet.py          # AIM + SK architecture
-│   ├── model.py             # AIMUNet encoder/decoder blocks
-│   └── dataloader.py        # BUSI loaders + stratified 5-fold splits
-├── train.py                 # training entry (SKC recipe)
-├── predict.py               # single-image inference
+├── aimunet/                 # AIMUNet package
+├── train.py / predict.py    # AIMUNet train / infer
+├── baselines/               # SOTA comparison models (code only)
+│   ├── train.py / run_all.py / predict.py
+│   └── sota/                # dataset + trainer + model zoo
 ├── configs/busi_skc.yaml
-├── weights/                 # download pretrained .pth here
-├── examples/                # sample BUSI image + mask
+├── weights/                 # download heavy .pth here (from Releases)
+├── examples/
 └── scripts/download_weights.sh
 ```
 
@@ -172,7 +170,25 @@ Please cite the original BUSI / BrEaST / BUS-UCLM dataset papers when publishing
 
 ---
 
-## 10. Citation
+## 10. SOTA baselines (other datasets)
+
+Train the paper comparison models on **your** `images/` + `masks/` folders:
+
+```bash
+pip install -r baselines/requirements.txt
+cd baselines
+python run_all.py \
+  --data-root /path/to/my_data \
+  --models unet,transunet,swinunet \
+  --output-dir ../runs/sota_mydata --gpu 0
+```
+
+Details: [`baselines/README.md`](baselines/README.md).  
+ViM ImageNet init can reuse `../weights/aimunet_imagenet_backbone.pth` from the Release download.
+
+---
+
+## 11. Citation
 
 If this code or the pretrained weights help your research, please cite:
 
@@ -189,7 +205,7 @@ Update the bib entry with the camera-ready venue once available. See also [`CITA
 
 ---
 
-## 11. Acknowledgements
+## 12. Acknowledgements
 
 - Built on selective-scan state-space encoder blocks with Adaptive Inception (AIM) and SK Consistency (SKC).
 - SK gating follows the Selective Kernel literature; SKC is the consistency regularizer used in our training recipe.
@@ -197,6 +213,6 @@ Update the bib entry with the camera-ready venue once available. See also [`CITA
 
 ---
 
-## 12. License
+## 13. License
 
 MIT — see [`LICENSE`](LICENSE). Pretrained weights are released for **research use**; check dataset licenses separately before redistribution of derived clinical data.

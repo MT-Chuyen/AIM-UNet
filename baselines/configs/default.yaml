@@ -1,0 +1,18 @@
+# Default protocol aligned with our BUSI paper baselines.
+image_size: 256
+batch_size: 8
+epochs: 80
+learning_rate: 1.0e-4
+weight_decay: 0.01
+seed: 42
+n_folds: 5
+strong_aug: true
+tta: true
+tune_threshold: true
+
+# Easy models (pip-only): unet, transunet, swinunet
+# Heavier: vimunet (needs VIM_BACKBONE), msvmunet (needs MSVM_UNET_ROOT)
+models:
+  - unet
+  - transunet
+  - swinunet
