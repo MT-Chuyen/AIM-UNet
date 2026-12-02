@@ -56,14 +56,13 @@ Per-fold numbers: [`assets/busi_skc_metrics.json`](assets/busi_skc_metrics.json)
 
 ```text
 AIM-UNet/
-├── aimunet/                 # Python package
+├── aimunet/                 # model package
 │   ├── __init__.py
 │   ├── aim_unet.py          # AIM + SK architecture
 │   ├── model.py             # VMamba / VM-UNet backbone blocks
-│   ├── dataloader.py        # BUSI loaders + stratified 5-fold splits
-│   ├── train.py             # Training entry (SKC recipe)
-│   └── predict.py           # Single-image inference
-├── train.py / predict.py    # thin CLI wrappers
+│   └── dataloader.py        # BUSI loaders + stratified 5-fold splits
+├── train.py                 # training entry (SKC recipe)
+├── predict.py               # single-image inference
 ├── configs/busi_skc.yaml
 ├── weights/                 # download pretrained .pth here
 ├── examples/                # sample BUSI image + mask
@@ -147,7 +146,7 @@ Artifacts per fold: `best.pth`, `metrics.json`, `test_metrics.csv`.
 ```python
 import torch
 from aimunet import AimUNetBUSI
-from aimunet.train import load_checkpoint
+from train import load_checkpoint
 
 model = AimUNetBUSI(aim_stages=(0, 1, 2), inception_type="adaptive")
 load_checkpoint(model, "weights/aim_unet_busi_skc_fold0.pth")
